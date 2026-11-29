@@ -1,0 +1,219 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light theme */
+    --background: 40 33% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 222 60% 16%;
+    --primary-foreground: 40 33% 98%;
+
+    --secondary: 38 76% 53%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+
+    --accent: 38 76% 95%;
+    --accent-foreground: 28 75% 26%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 38 76% 53%;
+
+    --radius: 0.65rem;
+  }
+
+  .dark {
+    --background: 222 60% 7%;
+    --foreground: 40 30% 96%;
+
+    --card: 222 50% 10%;
+    --card-foreground: 40 30% 96%;
+
+    --popover: 222 50% 10%;
+    --popover-foreground: 40 30% 96%;
+
+    --primary: 38 76% 53%;
+    --primary-foreground: 222 47% 11%;
+
+    --secondary: 222 40% 20%;
+    --secondary-foreground: 40 30% 96%;
+
+    --muted: 222 30% 16%;
+    --muted-foreground: 220 10% 65%;
+
+    --accent: 28 60% 18%;
+    --accent-foreground: 38 76% 70%;
+
+    --destructive: 0 60% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 222 30% 22%;
+    --input: 222 30% 22%;
+    --ring: 38 76% 53%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    /* Logical property so RTL/LTR both work */
+    text-align: start;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Arabic typography — switch to an Arabic-friendly font stack when
+     the document is in RTL mode. */
+  [dir="rtl"] body,
+  [dir="rtl"] input,
+  [dir="rtl"] textarea,
+  [dir="rtl"] button,
+  [dir="rtl"] select {
+    font-family: theme("fontFamily.arabic");
+  }
+  [dir="rtl"] .font-display {
+    /* Display font for Arabic — Cairo/Tajawal when available */
+    font-family: theme("fontFamily.arabic");
+    letter-spacing: 0;
+  }
+}
+
+@layer components {
+  .container-tight {
+    @apply mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8;
+  }
+  .container-wide {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .hero-gradient {
+    background:
+      radial-gradient(ellipse at top, hsl(38 76% 53% / 0.18), transparent 60%),
+      radial-gradient(ellipse at bottom right, hsl(222 60% 16% / 0.4), transparent 70%),
+      linear-gradient(to bottom, hsl(var(--background)), hsl(var(--background)));
+  }
+  .text-gradient-honey {
+    @apply bg-gradient-to-r from-honey-500 via-amber-400 to-honey-300 bg-clip-text text-transparent;
+  }
+  .glass-card {
+    @apply border border-border/60 bg-card/80 backdrop-blur-md;
+  }
+  .grid-hex {
+    background-image:
+      linear-gradient(30deg, hsl(38 76% 53% / 0.06) 12%, transparent 12.5%, transparent 87%, hsl(38 76% 53% / 0.06) 87.5%),
+      linear-gradient(150deg, hsl(38 76% 53% / 0.06) 12%, transparent 12.5%, transparent 87%, hsl(38 76% 53% / 0.06) 87.5%),
+      linear-gradient(30deg, hsl(38 76% 53% / 0.06) 12%, transparent 12.5%, transparent 87%, hsl(38 76% 53% / 0.06) 87.5%),
+      linear-gradient(150deg, hsl(38 76% 53% / 0.06) 12%, transparent 12.5%, transparent 87%, hsl(38 76% 53% / 0.06) 87.5%);
+    background-size: 60px 105px;
+    background-position: 0 0, 0 0, 30px 53px, 30px 53px;
+  }
+  /* Card hover lift used across feature/benefit/stat cards. */
+  .card-lift {
+    @apply transition-all duration-300 ease-out;
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -8px rgba(15, 30, 58, 0.18);
+  }
+  /* Animated gradient text used in hero headings. */
+  .text-animated-honey {
+    background: linear-gradient(
+      90deg,
+      hsl(38 76% 53%) 0%,
+      hsl(45 93% 47%) 50%,
+      hsl(38 76% 53%) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradient-shift 8s ease infinite;
+  }
+}
+
+/* RTL-specific overrides.
+   - Mirror directional icons (chevrons, arrows) when they encode meaning.
+   - Keep logical-property spacing authoritative.
+*/
+[dir="rtl"] {
+  text-align: right;
+}
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+/* In LTR, .rtl-flip is a no-op. */
+.ltr-flip {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .ltr-flip {
+  transform: none;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.4);
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.6);
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Reduced motion: disable non-essential animations.
+   The Reveal component and useCountUp hook also check this and skip
+   their work entirely. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Page transition — applied to the root route outlet wrapper. */
+.page-enter {
+  animation: page-enter 0.35s ease-out;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

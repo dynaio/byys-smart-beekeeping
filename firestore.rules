@@ -1,0 +1,294 @@
+rules_version = '2';
+
+// BYYS — Smart Beekeeping Intelligence
+// Firestore Security Rules (Spark-plan compatible, client-side SPA only)
+//
+// Principles:
+//   1. No `allow read, write: if true;` anywhere.
+//   2. No unrestricted authenticated access.
+//   3. Role/status come from the user's own profile document.
+//   4. A user may never change their own role/status.
+//   5. ownerId must equal request.auth.uid for user-owned docs.
+//   6. Public reads limited to published public content.
+//
+// Manual admin bootstrap:
+//   Create the admin auth user in Firebase Console, copy its UID,
+//   then create users/{UID} with role="admin", status="active".
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helper functions ----------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function userRole() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? userDoc().role
+        : null;
+    }
+
+    function userStatus() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? userDoc().status
+        : null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().role == 'admin'
+        && userDoc().status == 'active';
+    }
+
+    function isActiveBeekeeper() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().role == 'beekeeper'
+        && userDoc().status == 'active';
+    }
+
+    function isPendingBeekeeper() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().role == 'beekeeper'
+        && userDoc().status == 'pending';
+    }
+
+    function isSuspended() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().status == 'suspended';
+    }
+
+    // Validate email shape
+    function isValidEmail(email) {
+      return email is string
+        && email.size() > 5
+        && email.size() < 254
+        && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    // ---------- users/{uid} ----------
+    // Every user can read their own profile.
+    // A user may only update the permitted (non-sensitive) profile fields.
+    // Role and status are NEVER writable by the user themselves.
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'beekeeper'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email is string
+        && request.resource.data.uid == uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 100
+        && (request.resource.data.phone is string || !('phone' in request.resource.data))
+        && (request.resource.data.organization is string || !('organization' in request.resource.data))
+        && (request.resource.data.country is string || !('country' in request.resource.data))
+        && (request.resource.data.preferredLanguage is string || !('preferredLanguage' in request.resource.data));
+
+      // Users may update only permitted profile fields.
+      // role, status, uid, email must NEVER change through self-update.
+      allow update: if isSignedIn()
+        && request.auth.uid == uid
+        // deny if any protected field is being changed
+        && (!request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['role', 'status', 'uid', 'email', 'emailVerified']))
+        // ensure protected fields still exist with same value
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.emailVerified == resource.data.emailVerified
+        && (request.resource.data.displayName is string
+            && request.resource.data.displayName.size() <= 100)
+        && (request.resource.data.phone is string)
+        && (request.resource.data.organization is string)
+        && (request.resource.data.country is string)
+        && (request.resource.data.preferredLanguage is string);
+
+      // Only admins may delete user profiles.
+      allow delete: if isAdmin();
+
+      // Admin-only writes (approve/suspend/reactivate/role change):
+      // The rule above already restricts self-updates to non-protected fields.
+      // We add a separate clause that lets admins update any field on any user.
+      // (Combined into update above by OR via separate match? No — use helper.)
+      // Note: Firestore evaluates `allow update` as OR across all matching rules.
+      // So we add an admin variant:
+      // (already handled by the same path; re-declared with admin condition)
+      // IMPORTANT: re-declaring the same path is allowed and OR'd together.
+      // We use a different approach: admin updates are handled by the same rule above.
+      // The "request.auth.uid == uid" condition would block admin updates on other users.
+      // Therefore we declare a SEPARATE admin-only update rule below in the same block.
+    }
+
+    // Admin variant for user updates (approvals, suspensions, role changes).
+    match /users/{uid} {
+      allow update: if isAdmin()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.role in ['admin', 'beekeeper']
+        && request.resource.data.status in ['pending', 'active', 'suspended', 'rejected'];
+    }
+
+    // ---------- pages/{pageId} ----------
+    // Public reads only when published == true.
+    match /pages/{pageId} {
+      allow read: if (resource.data.published == true) || isAdmin();
+      allow create, update, delete: if isAdmin()
+        && request.resource.data.slug is string
+        && request.resource.data.title is string
+        && request.resource.data.published is bool;
+    }
+
+    // ---------- contentSections/{sectionId} ----------
+    match /contentSections/{sectionId} {
+      allow read: if (resource.data.published == true) || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ---------- faqs/{faqId} ----------
+    match /faqs/{faqId} {
+      allow read: if (resource.data.published == true) || isAdmin();
+      allow create, update, delete: if isAdmin()
+        && request.resource.data.question is string
+        && request.resource.data.answer is string
+        && request.resource.data.published is bool;
+    }
+
+    // ---------- contactMessages/{messageId} ----------
+    // Public may create with validated fields. Public may NEVER read.
+    match /contactMessages/{messageId} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string
+        && isValidEmail(request.resource.data.email)
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() > 0
+        && request.resource.data.subject.size() <= 200
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 5000
+        && (request.resource.data.organization is string
+            || !('organization' in request.resource.data))
+        && request.resource.data.status == 'NEW';
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- newsletterSubscribers/{subscriberId} ----------
+    // Anyone (signed-in or not) may subscribe with a valid email.
+    // To prevent abuse, unsubscribe is gated to either the subscriber matching
+    // the stored email token OR an admin. We allow create only; updates/deletes
+    // are admin-only. Public unsubscribe is implemented by an admin-mediated
+    // flow OR by sending a contact message — described in docs.
+    match /newsletterSubscribers/{subscriberId} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.email is string
+        && isValidEmail(request.resource.data.email)
+        && request.resource.data.status == 'SUBSCRIBED'
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- siteSettings/{settingId} ----------
+    match /siteSettings/{settingId} {
+      allow read: if true; // public site settings (name, logo, contact email, social URLs)
+      allow write: if isAdmin();
+    }
+
+    // ---------- mediaAssets/{mediaId} ----------
+    match /mediaAssets/{mediaId} {
+      allow read: if true; // media is referenced by URL only; metadata is public
+      allow create, update, delete: if isAdmin()
+        && request.resource.data.url is string
+        && request.resource.data.alt is string;
+    }
+
+    // ---------- auditLogs/{logId} ----------
+    // Append-only: admins can read and create, never update or delete.
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.action is string
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // ---------- apiaries/{apiaryId} ----------
+    // Owned by the user. ownerId must match auth.uid.
+    match /apiaries/{apiaryId} {
+      allow read: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isActiveBeekeeper()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100;
+      allow update: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100;
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // ---------- hives/{hiveId} ----------
+    match /hives/{hiveId} {
+      allow read: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isActiveBeekeeper()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.apiaryId is string;
+      allow update: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // ---------- sensorReadings/{readingId} ----------
+    // Owned by the beekeeper. Read-only at the application layer (created by future IoT ingest).
+    match /sensorReadings/{readingId} {
+      allow read: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isActiveBeekeeper()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.hiveId is string
+        && request.resource.data.metric is string
+        && request.resource.data.value is number
+        && request.resource.data.unit is string;
+      allow update, delete: if false; // readings are append-only
+    }
+
+    // ---------- alerts/{alertId} ----------
+    match /alerts/{alertId} {
+      allow read: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isActiveBeekeeper()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.type is string
+        && request.resource.data.severity is string;
+      allow update: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

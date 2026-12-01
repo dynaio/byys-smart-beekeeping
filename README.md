@@ -2,7 +2,7 @@
 
 **Bringing beekeeping and modern technology together.**
 
-\<p align="center">   \<a href="[https://byysdz.web.app](https://byysdz.web.app)">     \<img src="[https://img.shields.io/badge/Live%20Application-Visit%20BYYS-2E7D32?style=for-the-badge](https://img.shields.io/badge/Live%20Application-Visit%20BYYS-2E7D32?style=for-the-badge)" alt="Visit BYYS"/>   \</a> \</p>
+<p align="center">   \<a href="[https://byysdz.web.app](https://byysdz.web.app)">     \<img src="[https://img.shields.io/badge/Live%20Application-Visit%20BYYS-2E7D32?style=for-the-badge](https://img.shields.io/badge/Live%20Application-Visit%20BYYS-2E7D32?style=for-the-badge)" alt="Visit BYYS"/>   \</a> \</p>
 
 ## Overview
 

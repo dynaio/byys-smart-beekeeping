@@ -1,250 +1,113 @@
-# BYYS — Smart Beekeeping Intelligence
+# BYYS — Smart Beekeeping Management Platform
 
-A complete, production-ready React + Vite + TypeScript SPA for smart beekeeping, built entirely on the **Firebase Spark (free) plan**.
+**Bringing beekeeping and modern technology together.**
 
-The platform combines IoT sensor data, environmental monitoring, and AI-driven analysis for beekeepers, researchers, and organizations — all client-side, secured by Firestore Security Rules.
+<p align="center">   <a href="[https://byysdz.web.app](https://byysdz.web.app)">     <img src="[https://img.shields.io/badge/Live%20Application-Visit%20BYYS-2E7D32?style=for-the-badge](https://img.shields.io/badge/Live%20Application-Visit%20BYYS-2E7D32?style=for-the-badge)" alt="Visit BYYS"/>   </a> </p>
 
-## Stack
+## Overview
 
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, shadcn-style UI primitives, Lucide icons, React Router v7, Zustand, TanStack Query, React Hook Form, Zod, Recharts.
-- **Backend:** Firebase Authentication, Cloud Firestore (modular SDK, persistent local cache).
-- **Hosting:** Firebase Hosting (classic static hosting).
-- **i18n:** English, French, Arabic (full RTL).
-- **Strictly forbidden by design:** Next.js, Nuxt, SSR, API routes, server actions, Express, Node.js backend, Firebase App Hosting, Cloud Functions, Cloud Run, Firebase Admin SDK, any paid server feature.
+BYYS (Beekeeping Yield & Management System) is a smart beekeeping management platform designed to modernize apiary management through digital technologies.
 
-## Project layout
+The platform provides beekeepers with a centralized environment to organize and manage their apiaries and individual hives, while offering administrators tools to manage beekeeper accounts and oversee the platform.
 
-```
-byys/
-├── firebase.json                # Hosting + Firestore config (SPA fallback)
-├── firestore.rules              # Strict role-based security rules
-├── firestore.indexes.json       # Composite indexes
-├── .env.example                  # Public Firebase web config template
-├── index.html
-├── package.json
-├── tailwind.config.js
-├── vite.config.ts
-├── scripts/
-│   └── seed-dev.ts               # Development-only seed (emulator only)
-└── src/
-    ├── app/App.tsx               # Router + providers
-    ├── main.tsx
-    ├── components/
-    │   ├── ui/                   # Button, Card, Input, Dialog, Toast, etc.
-    │   ├── layout/               # PublicHeader, AuthLayout, DashboardLayout, etc.
-    │   ├── common/               # Logo, ThemeToggle, LanguageSwitcher, ErrorBoundary
-    │   └── forms/                # ProfileEditor
-    ├── contexts/                 # AuthProvider, ThemeProvider, LocaleProvider
-    ├── features/
-    ├── hooks/
-    ├── lib/
-    │   ├── firebase/             # config.ts, auth.ts, firestore.ts, repositories/
-    │   ├── utils/                # cn, formatDate, downloadCSV, countries
-    │   └── validation/           # Zod schemas
-    ├── locales/                  # en, fr, ar
-    ├── pages/
-    │   ├── public/               # Home, About, Technology, Solutions, Roadmap, FAQ, Contact, Privacy
-    │   ├── auth/                 # Sign In, Register, Forgot Password, Verify Email, Pending, Suspended
-    │   ├── admin/                # Overview, Beekeepers, CMS, FAQs, Messages, Newsletter, Media, Settings, Audit
-    │   └── beekeeper/            # Overview, Apiaries, Hives, Monitoring, Alerts, Reports
-    ├── styles/globals.css
-    └── types/index.ts            # All Firestore document types
-```
+Built with modern web technologies, BYYS combines authentication, role-based access control, cloud-based services, and a multilingual interface into a unified application.
 
-## Setup
+Its goal is to bridge traditional beekeeping practices with modern digital solutions and establish a foundation for smarter, more connected beekeeping.
 
-### 1. Install dependencies
+## Live Application
 
-```bash
-cd byys
-npm install
-```
+**Explore the deployed BYYS web application:**
 
-### 2. Configure Firebase
+### [https://byysdz.web.app](https://byysdz.web.app)
 
-Copy `.env.example` to `.env.local` and fill in your Firebase project values:
+The application is deployed and accessible online.
 
-```bash
-cp .env.example .env.local
-```
+## Features
 
-Edit `.env.local`:
+### Beekeeper Management
 
-```
-VITE_FIREBASE_API_KEY=...
-VITE_FIREBASE_AUTH_DOMAIN=byysdz.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=byysdz
-VITE_FIREBASE_STORAGE_BUCKET=byysdz.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=...
-VITE_FIREBASE_APP_ID=...
-VITE_USE_EMULATORS=false
-```
+- Dedicated beekeeper dashboard.
+- Apiary management.
+- Hive management.
+- Organized access to beekeeping information.
+- Individual beekeeper accounts.
 
-The Firebase project ID must be `byysdz`. These values are **public client configuration** — security comes from Authentication and Firestore Security Rules, not from these values being secret.
+### Administration
 
-### 3. Local development
+- Dedicated administrator dashboard.
+- Beekeeper account management.
+- Role-based access control.
+- Account status management.
 
-```bash
-npm run dev
-```
+### User Experience
 
-App is served at http://localhost:5173.
+- Responsive user interface.
+- Arabic, French, and English localization.
+- Right-to-left layout support for Arabic.
+- Form validation and user feedback.
+- Consistent navigation and dashboard experience.
 
-### 4. Emulator (optional, for testing)
+### Cloud Integration
 
-```bash
-npm run emulators
-# In another terminal:
-VITE_USE_EMULATORS=true npm run dev
-```
+- Cloud-based authentication.
+- Centralized application data.
+- Real-time data integration where supported.
+- Structured application architecture.
 
-Optionally seed development data:
+## Technology Stack
 
-```bash
-ADMIN_UID=<your-admin-uid> npm run seed:dev
-```
+| Category         | Technologies            |
+| ---------------- | ----------------------- |
+| Frontend         | React, TypeScript       |
+| Build Tool       | Vite                    |
+| Styling          | Tailwind CSS            |
+| Backend Services | Firebase                |
+| Authentication   | Firebase Authentication |
+| Hosting          | Firebase Hosting        |
 
-### 5. Manual admin bootstrap (REQUIRED — no insecure client-side admin creation)
+## Architecture and Future Direction
 
-Because this project uses **no Admin SDK**, you must bootstrap the first administrator manually:
+BYYS is designed to evolve beyond conventional beekeeping management.
 
-1. **Create the admin auth account.**
-   - Open the Firebase Console → Authentication → Users → Add user.
-   - Enter the admin email and a strong password.
-2. **Copy the Firebase UID** of the newly created user (visible in the Users list).
-3. **Create the corresponding Firestore profile manually.**
-   - Open Firebase Console → Firestore Database → Start collection → `users`.
-   - Document ID = the UID from step 2.
-   - Fields:
-     ```
-     uid:         <the UID>
-     email:       admin@byysdz.example
-     displayName: BYYS Administrator
-     role:        admin              (string)
-     status:      active             (string)
-     emailVerified: true             (boolean)
-     phone:       ""                 (string)
-     organization: "BYYS"            (string)
-     country:     "DZ"               (string)
-     preferredLanguage: "en"         (string)
-     createdAt:   <timestamp>
-     updatedAt:   <timestamp>
-     ```
-4. The application now recognizes this account as an administrator.
-5. Sign in at `/auth/sign-in` — you'll be routed to `/admin`.
+Future development directions include:
 
-**Never** provide a default admin password or hardcoded admin account. **Never** allow public users to create an admin profile. The Firestore Security Rules enforce that only existing admins can change roles, and a user can never change their own role or status.
+- IoT sensor integration.
+- Hive weight monitoring.
+- Internal temperature and humidity monitoring.
+- Environmental measurements.
+- Device connectivity and battery monitoring.
+- Historical sensor data visualization.
+- Intelligent hive monitoring and anomaly detection.
+- Automated notifications and alerts.
 
-## Deployment
+These represent planned extensions and should not be confused with features currently operational in the web application.
 
-### Build
+## Supported Languages
 
-```bash
-npm run build
-```
+- English
+- French
+- Arabic
 
-Output goes to `dist/`. Vite produces a static SPA bundle.
+## Project Status
 
-### Deploy to Firebase Hosting
+**Web Application: Live**
 
-```bash
-firebase deploy --only hosting
-```
+BYYS is deployed and available online.
 
-`firebase.json` includes the SPA fallback:
+**Live Website:** [https://byysdz.web.app](https://byysdz.web.app)
 
-```json
-{
-  "hosting": {
-    "public": "dist",
-    "rewrites": [{ "source": "**", "destination": "/index.html" }]
-  }
-}
-```
+## License and Usage
 
-### Deploy Firestore rules and indexes (separately)
+Copyright © 2026 Abdelkader Berassil (DynaIO).
 
-```bash
-firebase deploy --only firestore:rules,firestore:indexes
-```
+All rights reserved.
 
-Do **not** deploy Cloud Functions. Do **not** deploy App Hosting. Do **not** upgrade Firebase to Blaze.
+This repository is publicly available for project demonstration and code inspection.
 
-## Security model
+No permission is granted to copy, modify, redistribute, sublicense, or commercially exploit this software without prior written authorization from the copyright holder.
 
-### Authentication
+See the `LICENSE` file for details.
 
-- Email + password via Firebase Authentication.
-- Email verification on registration.
-- Password reset via Firebase's password reset email.
-- Persistent sessions restored on reload.
-- Protected routes + role-based access control.
+---
 
-### Roles
-
-Two roles: `admin`, `beekeeper`. New public registrations always create `role = "beekeeper"`, `status = "pending"`. Administrators approve accounts before beekeepers can access protected features.
-
-### Firestore Security Rules
-
-The rules in `firestore.rules` enforce:
-
-- **Public reads** only for published pages, content sections, FAQs, site settings, and media metadata.
-- **Public creates** (validated) for contact messages and newsletter subscriptions.
-- **Beekeeper self** read/update only — protected fields (`role`, `status`, `uid`, `email`, `emailVerified`) are never writable by the user.
-- **Owner-scoped access** for apiaries, hives, sensor readings, alerts — every document includes `ownerId`, verified against `request.auth.uid`.
-- **Admin-only** management of users, content, FAQs, contact messages, newsletter, settings, media, and audit logs.
-- **Audit logs are append-only** — admins may create and read, never update or delete.
-- No `allow read, write: if true;` anywhere. No unrestricted authenticated access.
-- Cross-user access is denied at the rules level: a beekeeper cannot read another beekeeper's documents even by guessing IDs.
-
-### Account suspension note
-
-Disabling an account in Firestore sets `status = "suspended"`. Firebase Authentication credentials are **not** deleted (no Admin SDK available on Spark). Access is enforced through:
-
-1. Firestore Security Rules (a suspended user's reads/writes to protected data are denied).
-2. Client-side route guards (suspended users are redirected to `/auth/suspended`).
-
-If a suspended user's credentials still let them authenticate, they cannot read or write any protected Firestore data. The dashboard itself is gated by `status === "active"` on the route guard and on every repository call.
-
-## Internationalization
-
-- English (default), French, Arabic.
-- Language selection persists across sessions (`localStorage` key `byys-lang`).
-- Arabic switches the document to `dir="rtl"` automatically.
-- Navigation, forms, buttons, dashboard, and error messages are translated.
-
-## Testing checklist (manual)
-
-The following should be exercised against the Firebase Emulator Suite before production:
-
-1. `npm run typecheck` passes.
-2. `npm run build` succeeds and produces `dist/`.
-3. Firebase Authentication: register, login, logout, password reset, email verification.
-4. New registrations create Firestore profile with `role=beekeeper`, `status=pending`.
-5. Pending accounts are redirected to `/auth/pending` and cannot access `/beekeeper`.
-6. Admin can approve → user can access `/beekeeper`.
-7. Admin can suspend → user is redirected to `/auth/suspended`.
-8. A beekeeper cannot read another beekeeper's apiaries (cross-user access denied by rules).
-9. A beekeeper cannot change their own `role` or `status` (rules deny).
-10. Public contact form submits successfully.
-11. Newsletter subscribe works.
-12. CMS edits a page and it appears on the public site.
-13. FAQ management creates/edits/publishes/deletes.
-14. Audit log records every admin action; entries cannot be edited.
-15. Arabic layout flips to RTL correctly.
-16. Refreshing a nested route works (SPA fallback).
-17. `firebase deploy --only hosting` succeeds.
-18. `firebase deploy --only firestore:rules,firestore:indexes` succeeds.
-
-## What is NOT claimed
-
-In line with the project brief's honesty requirements:
-
-- **IoT hardware is not deployed.** The sensor readings schema, repository layer, monitoring dashboard, alerts, and reports are all real and ready to accept data — but no physical devices are connected by default.
-- **Automatic real-time AI detection is not operational.** Today, alerts are recorded manually or via simple thresholds. Predictive intelligence is on the roadmap.
-- **Firebase Storage is not assumed.** The Media Library references images by URL only, supporting external CDNs or bundled static assets. The app does not silently depend on Storage being available on Spark.
-- **No demo credentials, no fake auth, no hardcoded admin.** Every account must be created through Firebase Authentication.
-
-## License
-
-Proprietary. © BYYS.
+**BYYS — Smart Beekeeping for a Connected Future.**

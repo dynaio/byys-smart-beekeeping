@@ -1,34 +1,31 @@
 # BYYS — Smart Beekeeping Management Platform
 
-<p align="center">
-  <strong>Bringing beekeeping and modern technology together.</strong>
-</p>
+**Bringing beekeeping and modern technology together.**
 
-<p align="center">
-  <a href="https://byysdz.web.app">Live Website</a>
-</p>
-
----
+\<p align="center">   \<a href="[https://byysdz.web.app](https://byysdz.web.app)">     \<img src="[https://img.shields.io/badge/Live%20Application-Visit%20BYYS-2E7D32?style=for-the-badge](https://img.shields.io/badge/Live%20Application-Visit%20BYYS-2E7D32?style=for-the-badge)" alt="Visit BYYS"/>   \</a> \</p>
 
 ## Overview
 
-**BYYS (Beekeeping Yield & Management System)** is a smart beekeeping management platform designed to modernize apiary management through digital technologies.
+BYYS (Beekeeping Yield & Management System) is a smart beekeeping management platform designed to modernize apiary management through digital technologies.
 
-The platform provides beekeepers with a centralized environment to organize and manage their apiaries and individual hives, while giving administrators tools to manage beekeeper accounts and oversee the platform.
+The platform provides beekeepers with a centralized environment to organize and manage their apiaries and individual hives, while offering administrators tools to manage beekeeper accounts and oversee the platform.
 
 Built with modern web technologies, BYYS combines authentication, role-based access control, cloud-based services, and a multilingual interface into a unified application.
 
-The project aims to bridge traditional beekeeping practices with modern digital solutions and provide a foundation for future smart agriculture and IoT integration.
+Its goal is to bridge traditional beekeeping practices with modern digital solutions and establish a foundation for smarter, more connected beekeeping.
 
-## Live Demo
+## Live Application
 
-**Explore the deployed application:**
+**Explore the deployed BYYS web application:**
 
-https://byysdz.web.app
+### [https://byysdz.web.app](https://byysdz.web.app)
+
+The application is deployed and accessible online.
 
 ## Features
 
 ### Beekeeper Management
+
 - Dedicated beekeeper dashboard.
 - Apiary management.
 - Hive management.
@@ -36,19 +33,22 @@ https://byysdz.web.app
 - Individual beekeeper accounts.
 
 ### Administration
+
 - Dedicated administrator dashboard.
 - Beekeeper account management.
 - Role-based access control.
 - Account status management.
 
 ### User Experience
+
 - Responsive user interface.
 - Arabic, French, and English localization.
-- Arabic right-to-left layout support.
+- Right-to-left layout support for Arabic.
 - Form validation and user feedback.
 - Consistent navigation and dashboard experience.
 
 ### Cloud Integration
+
 - Cloud-based authentication.
 - Centralized application data.
 - Real-time data integration where supported.
@@ -56,14 +56,14 @@ https://byysdz.web.app
 
 ## Technology Stack
 
-| Category | Technologies |
-|---|---|
-| Frontend | React, TypeScript |
-| Build Tool | Vite |
-| Styling | Tailwind CSS |
-| Backend Services | Firebase |
-| Authentication | Firebase Authentication |
-| Hosting | Firebase Hosting |
+| Category         | Technologies            |
+| ---------------- | ----------------------- |
+| Frontend         | React, TypeScript       |
+| Build Tool       | Vite                    |
+| Styling          | Tailwind CSS            |
+| Backend Services | Firebase                |
+| Authentication   | Firebase Authentication |
+| Hosting          | Firebase Hosting        |
 
 ## Architecture and Future Direction
 
@@ -80,71 +80,34 @@ Future development directions include:
 - Intelligent hive monitoring and anomaly detection.
 - Automated notifications and alerts.
 
-These are planned extensions and should not be confused with features already operational in the current website.
+These represent planned extensions and should not be confused with features currently operational in the web application.
 
-## Languages
-
-The platform supports:
+## Supported Languages
 
 - English
 - French
 - Arabic
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js
-- npm
-- A Firebase project
-
-### Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/YOUR_USERNAME/byys-smart-beekeeping.git
-cd byys-smart-beekeeping
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Configure the environment:
-
-Create a `.env.local` file using `.env.example` as a reference, then provide your own Firebase project configuration.
-
-**Never commit real credentials, private keys, or environment files.**
-
-Run the development server:
-
-```bash
-npm run dev
-```
-
-Build for production:
-
-```bash
-npm run build
-```
-
 ## Project Status
 
-**Status: Live**
+**Web Application: Live**
 
-The BYYS web application is deployed and accessible online.
+BYYS is deployed and available online.
 
-Live website: https://byysdz.web.app
+**Live Website:** [https://byysdz.web.app](https://byysdz.web.app)
 
-## License
+## License and Usage
 
-This project is licensed under the MIT License. See the `LICENSE` file for details.
+Copyright © 2026 Abdelkader Berassil (DynaIO).
+
+All rights reserved.
+
+This repository is publicly available for project demonstration and code inspection.
+
+No permission is granted to copy, modify, redistribute, sublicense, or commercially exploit this software without prior written authorization from the copyright holder.
+
+See the `LICENSE` file for details.
 
 ---
 
-<p align="center">
-  <strong>BYYS — Smart Beekeeping for a Connected Future.</strong>
-</p>
+**BYYS — Smart Beekeeping for a Connected Future.**
